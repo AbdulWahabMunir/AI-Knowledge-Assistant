@@ -1,28 +1,44 @@
 from langchain_community.document_loaders import PyPDFLoader
+import os
 
 
-def load_pdf(file_path):
+def load_documents(folder_path):
     """
-    Loads a PDF file and extracts text from it.
+    Load all PDFs from a folder.
     """
 
-    loader = PyPDFLoader(file_path)
+    documents = []
 
-    documents = loader.load()
+    for file_name in os.listdir(folder_path):
+
+        if file_name.endswith(".pdf"):
+
+            file_path = os.path.join(
+                folder_path,
+                file_name
+            )
+
+            loader = PyPDFLoader(file_path)
+
+            docs = loader.load()
+
+            documents.extend(docs)
 
     return documents
 
 
-
 if __name__ == "__main__":
-    file_path = "data/documents/sample.pdf"
 
-    docs = load_pdf(file_path)
+    docs = load_documents(
+        "data/documents"
+    )
 
-    print(f"Number of pages: {len(docs)}")
+    print(
+        f"Total pages loaded: {len(docs)}"
+    )
 
-    print("\n--- PAGE 1 INFO ---")
-    print(f"Characters extracted: {len(docs[0].page_content)}")
+    print("\nFirst page content:\n")
 
-    print("\nExtracted Text:")
-    print(repr(docs[0].page_content[:500]))
+    print(
+        docs[0].page_content[:500]
+    )
